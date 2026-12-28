@@ -7,7 +7,7 @@
 #include <map>
 
 // Firmware version
-const char* VERSION = "2.1.0";
+const char* VERSION = "2.2.0";
 
 // Model of the AR4, i.e. mk1, mk2, mk3
 String MODEL = "";
@@ -153,6 +153,14 @@ float JOINT_MAX_SPEED[] = { 60.0, 60.0, 60.0, 60.0, 60.0, 60.0 };  // deg/s
 float JOINT_MAX_ACCEL[] = { 30.0, 30.0, 30.0, 30.0, 30.0, 30.0 };  // deg/s^2
 char JOINT_NAMES[] = { 'A', 'B', 'C', 'D', 'E', 'F' };
 
+// The driver sends an MV command in every control cycle (60 Hz), and MV sets a
+// target that is practically endless. If the commands cease, because the driver
+// died or the USB cable came off, the arm must not go on at the last speed.
+// Safety value: 200 ms, about 12 missed commands. Change it only with approval.
+const unsigned long VELOCITY_COMMAND_TIMEOUT_MS = 200;
+bool velocity_command_active = false;  // true while MV is what moves the joints
+unsigned long last_velocity_command_ms = 0;
+
 bool estop_pressed = false;
 
 void estopPressed() {
@@ -165,6 +173,35 @@ void estopPressed() {
   estop_pressed = true;
 }
 
+void clearMotion() {
+  for (int i = 0; i < NUM_JOINTS; ++i) {
+    // NOTE: This may seem redundant but is the only permitted way to set
+    // _stepInterval and _n to 0, which is required to avoid a jerk resume
+    // after interruption of an accelerated motion
+    stepperJoints[i].setCurrentPosition(stepperJoints[i].currentPosition());
+    stepperJoints[i].setSpeed(0);
+  }
+}
+
+// Stops the joints at once, as an MV command with zero speeds does, when no MV
+// command has arrived for VELOCITY_COMMAND_TIMEOUT_MS. The next one moves them again.
+void stopIfVelocityCommandsCeased() {
+  if (!velocity_command_active || millis() - last_velocity_command_ms < VELOCITY_COMMAND_TIMEOUT_MS) {
+    return;
+  }
+
+  bool was_moving = false;
+  for (int i = 0; i < NUM_JOINTS; ++i) {
+    was_moving = was_moving || stepperJoints[i].speed() != 0;
+  }
+
+  velocity_command_active = false;
+  clearMotion();
+  if (was_moving) {
+    Serial.println("WN: No velocity command in time, joints stopped.");
+  }
+}
+
 void resetEstop() {
   // if ESTOP button is pressed still, do not reset the flag!
   if (digitalRead(ESTOP_PIN) == LOW) {
@@ -172,13 +209,7 @@ void resetEstop() {
   }
 
   // reset any previously set MT commands
-  for (int i = 0; i < NUM_JOINTS; ++i) {
-    // NOTE: This may seem redundant but is the only permitted way to set
-    // _stepInterval and _n to 0, which is required to avoid a jerk resume
-    // when Estop is reset after interruption of an accelerated motion
-    stepperJoints[i].setCurrentPosition(stepperJoints[i].currentPosition());
-    stepperJoints[i].setSpeed(0);
-  }
+  clearMotion();
 
   estop_pressed = false;
 }
@@ -958,6 +989,7 @@ void stateTRAJ() {
           }
         }
 
+        velocity_command_active = false;  // a position target ends by itself
         MoveTo(inData, curMotorSteps);
 
         // update the host about estop state
@@ -973,6 +1005,8 @@ void stateTRAJ() {
         }
 
         MoveVelocity(inData);
+        last_velocity_command_ms = millis();
+        velocity_command_active = true;
 
         // update the host about estop state
         String msg = String("ES") + estop_pressed;
@@ -993,6 +1027,7 @@ void stateTRAJ() {
         jointPosToEncSteps(parkJointPos, parkEncSteps);
 
         // Start move
+        velocity_command_active = false;
         MoveTo(parkEncSteps, curMotorSteps);
 
         // BLOCK until we arrive (or timeout)
@@ -1035,6 +1070,7 @@ void stateTRAJ() {
       } else if (function == "JC") {
         String msg, inputMsg;
         inputMsg = inData.substring(2, 9);
+        velocity_command_active = false;
         if (!doCalibrationRoutineSequence(msg, inputMsg)) {
           for (int i = 0; i < NUM_JOINTS; ++i) {
             stepperJoints[i].setSpeed(0);
@@ -1047,6 +1083,7 @@ void stateTRAJ() {
         // Expect "JM" + 6 chars => total 8 before newline
         maskMsg = inData.substring(2, 8);
 
+        velocity_command_active = false;
         if (!doCalibrationRoutineMask(msg, maskMsg)) {
           for (int i = 0; i < NUM_JOINTS; ++i) {
             stepperJoints[i].setSpeed(0);
@@ -1063,6 +1100,8 @@ void stateTRAJ() {
 
       inData = "";  // clear message
     }
+
+    stopIfVelocityCommandsCeased();
 
     for (int i = 0; i < NUM_JOINTS; ++i) {
       safeRun(stepperJoints[i]);

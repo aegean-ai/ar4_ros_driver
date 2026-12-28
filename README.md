@@ -378,6 +378,17 @@ annin_ar4_firmware/
 
 ### 6. Calibration Required
 
+#### Stop when commands cease
+
+From version 2.2.0, the Teensy firmware stops all joints when no velocity command
+has arrived for 200 ms (`VELOCITY_COMMAND_TIMEOUT_MS`), for example because the
+driver died or the USB cable came off. The driver logs `No velocity command in
+time, joints stopped` as a warning. The next velocity command moves the joints
+again. This does not replace the emergency stop.
+
+The driver accepts only a firmware of its own version, so flash the Teensy when
+you update the driver to 2.2.0.
+
 ⚠️ After flashing firmware or power cycling the robot:
 
 * A **calibration run is required**
