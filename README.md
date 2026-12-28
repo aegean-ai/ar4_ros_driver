@@ -374,10 +374,6 @@ annin_ar4_firmware/
 * Select **Processor: ATmega328P (Old Bootloader)** if required
 * Click **Upload**
 
----
-
-### 6. Calibration Required
-
 #### Stop when commands cease
 
 From version 2.2.0, the Teensy firmware stops all joints when no velocity command
@@ -388,6 +384,10 @@ again. This does not replace the emergency stop.
 
 The driver accepts only a firmware of its own version, so flash the Teensy when
 you update the driver to 2.2.0.
+
+---
+
+### 6. Calibration Required
 
 ⚠️ After flashing firmware or power cycling the robot:
 
