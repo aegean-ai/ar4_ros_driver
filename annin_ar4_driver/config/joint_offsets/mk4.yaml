@@ -1,4 +1,5 @@
-joint_1: 170.0
+# joint_1: 170 is the upstream default; 164 lines the lab arm up straight at HOME.
+joint_1: 164.0
 joint_2: -42.0
 joint_3: -89.0
 joint_4: -180.0
