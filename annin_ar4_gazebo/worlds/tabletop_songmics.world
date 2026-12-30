@@ -517,9 +517,9 @@
       Pick zone: X=0.47-0.65, Y=-0.05 to 0.08, plank surface Z=0.
     -->
 
-    <!-- Teal block - 23×20×22 mm, same geometry as purple/orange.
+    <!-- Blue block - 23×20×22 mm, same geometry as black/orange.
          Placed closer to the robot (X=0.43) to avoid overlap with the orange block. -->
-    <model name="block_teal">
+    <model name="block_blue">
       <static>false</static>
       <pose>0.49 0.07 0.010 0 0 0</pose>
       <link name="link">
@@ -566,11 +566,11 @@
          All cross-section dims (23 mm and 20 mm) < 27.6 mm jaw gap, so the block
          is graspable from all four vertical sides.  Previous size (40 x 22 x 18 mm)
          had a 40 mm face that exceeded the jaw opening — only 2 of 4 sides worked. -->
-    <!-- block_purple home moved 2026-10-13 from (0.43, -0.02): that was exactly start spot E of the
+    <!-- block_black home moved 2026-10-13 from (0.43, -0.02): that was exactly start spot E of the
          ar4_lerobot cube_top_shelf task (x 0.34..0.44, y -0.04..0.10), so every spawn there collided
          with it and the autopilot once carried it onto the shelf for a whole 50-episode batch.
          (0.50, -0.03) is 6 cm clear of the start box and 10 cm from the orange block. -->
-    <model name="block_purple">
+    <model name="block_black">
       <static>false</static>
       <pose>0.50 -0.03 0.010 0 0 0</pose>
       <link name="link">
@@ -609,7 +609,7 @@
       </link>
     </model>
 
-    <!-- Orange block - 23×20×22 mm, same geometry as purple/teal. -->
+    <!-- Orange block - 23×20×22 mm, same geometry as black/blue. -->
     <model name="block_orange">
       <static>false</static>
       <pose>0.38 0.06 0.010 0 0 0</pose>

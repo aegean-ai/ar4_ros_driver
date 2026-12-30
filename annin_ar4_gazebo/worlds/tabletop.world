@@ -502,9 +502,9 @@
       Pick zone: X=0.47-0.65, Y=-0.05 to 0.08, plank surface Z=0.
     -->
 
-    <!-- Teal block - 23×20×22 mm, same geometry as purple/orange.
+    <!-- Blue block - 23×20×22 mm, same geometry as black/orange.
          Placed closer to the robot (X=0.43) to avoid overlap with the orange block. -->
-    <model name="block_teal">
+    <model name="block_blue">
       <static>false</static>
       <pose>0.38 0.06 0.011 0 0 0</pose>
       <link name="link">
@@ -538,19 +538,19 @@
         <visual name="visual">
           <geometry><box><size>0.023 0.020 0.022</size></box></geometry>
           <material>
-            <ambient>0.00 0.60 0.70 1</ambient>
-            <diffuse>0.00 0.72 0.82 1</diffuse>
+            <ambient>0.03 0.25 0.42 1</ambient>
+            <diffuse>0.03 0.27 0.46 1</diffuse>
             <specular>0.30 0.60 0.70 1</specular>
           </material>
         </visual>
       </link>
     </model>
 
-    <!-- Purple rectangular block - 23 x 20 x 22 mm.
+    <!-- Black rectangular block - 23 x 20 x 22 mm.
          All cross-section dims (23 mm and 20 mm) < 27.6 mm jaw gap, so the block
          is graspable from all four vertical sides.  Previous size (40 x 22 x 18 mm)
          had a 40 mm face that exceeded the jaw opening — only 2 of 4 sides worked. -->
-    <model name="block_purple">
+    <model name="block_black">
       <static>false</static>
       <pose>0.43 -0.02 0.011 0 0 0</pose>
       <link name="link">
@@ -581,15 +581,15 @@
         <visual name="visual">
           <geometry><box><size>0.023 0.020 0.022</size></box></geometry>
           <material>
-            <ambient>0.55 0.00 0.70 1</ambient>
-            <diffuse>0.62 0.08 0.80 1</diffuse>
+            <ambient>0.010 0.010 0.010 1</ambient>
+            <diffuse>0.012 0.012 0.012 1</diffuse>
             <specular>0.60 0.30 0.70 1</specular>
           </material>
         </visual>
       </link>
     </model>
 
-    <!-- Orange block - 23×20×22 mm, same geometry as purple/teal. -->
+    <!-- Orange block - 23×20×22 mm, same geometry as black/blue. -->
     <model name="block_orange">
       <static>false</static>
       <pose>0.49 0.07 0.011 0 0 0</pose>
@@ -621,8 +621,8 @@
         <visual name="visual">
           <geometry><box><size>0.023 0.020 0.022</size></box></geometry>
           <material>
-            <ambient>0.90 0.40 0.00 1</ambient>
-            <diffuse>0.95 0.52 0.00 1</diffuse>
+            <ambient>0.85 0.10 0.004 1</ambient>
+            <diffuse>0.89 0.11 0.004 1</diffuse>
             <specular>0.70 0.50 0.10 1</specular>
           </material>
         </visual>
