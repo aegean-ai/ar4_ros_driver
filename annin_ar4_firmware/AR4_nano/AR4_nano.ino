@@ -41,6 +41,12 @@
 // Firmware version
 const char* VERSION = "0.1.0";
 
+// The gripper servo (servo0) is never driven outside this range, whatever angle is asked for:
+// beyond it the lab gripper's jaws sit on their stops and the servo stalls. Keep
+// closed_servo_angle / open_servo_angle in gripper_driver.yaml inside it.
+const int GRIPPER_MIN_ANGLE = 5;
+const int GRIPPER_MAX_ANGLE = 50;
+
 String inData;
 
 Servo servo0;
@@ -135,7 +141,7 @@ void loop() {
         int servoNum = inData.substring(SVstart + 1, POSstart).toInt();
         int servoPOS = inData.substring(POSstart + 1).toInt();
         if (servoNum == 0) {
-          servo0.write(servoPOS);
+          servo0.write(constrain(servoPOS, GRIPPER_MIN_ANGLE, GRIPPER_MAX_ANGLE));
         }
         if (servoNum == 1) {
           servo1.write(servoPOS);
