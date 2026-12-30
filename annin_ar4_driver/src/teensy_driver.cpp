@@ -6,7 +6,7 @@
 #include <mutex>
 
 
-#define FW_VERSION "2.1.0"
+#define FW_VERSION "2.2.0"
 
 namespace annin_ar4_driver {
 
